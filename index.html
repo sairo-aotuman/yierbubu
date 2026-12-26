@@ -188,6 +188,32 @@ body{
   border:2px dashed var(--pink);border-radius:999px;padding:9px 22px;font-size:15px;box-shadow:var(--shadow);opacity:0;
   pointer-events:none;transition:all .3s;z-index:60;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ===== 背景换装 ===== */
+#bgLayer{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat}
+#bgLayer.has-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,240,247,.5),rgba(255,246,249,.64))}
+#btnBg{position:fixed;right:14px;bottom:92px;z-index:45;width:48px;height:48px;border-radius:50%;
+  border:2px dashed var(--pink);background:#fff;font-size:22px;cursor:pointer;box-shadow:var(--shadow);transition:transform .15s}
+#btnBg:hover{transform:scale(1.1) rotate(-8deg)}
+.modal.wide{max-width:560px;text-align:left;padding:22px 20px}
+.bg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bg-title{font-size:18px;color:var(--pink-deep)}
+.bg-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button.bg-filter{font-size:13px;padding:5px 14px;border:2px solid var(--line);background:#fff;color:var(--ink-light)}
+button.bg-filter.active{border-color:var(--pink-deep);color:#fff;background:linear-gradient(135deg,#ff9ebc,#f06292)}
+.bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;max-height:52vh;overflow-y:auto;padding:2px}
+button.bg-tile{position:relative;height:118px;border-radius:14px;overflow:hidden;padding:0;
+  border:3px solid #ffe3ed;background:#fff0f5;transition:transform .15s,border-color .15s}
+button.bg-tile:hover{transform:translateY(-2px)}
+.bg-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.bg-tile.sel{border-color:var(--pink-deep);box-shadow:0 0 0 2px rgba(240,98,146,.25)}
+.bg-tile.sel::after{content:"♡";position:absolute;top:4px;right:6px;color:#fff;background:var(--pink-deep);
+  width:20px;height:20px;border-radius:50%;font-size:12px;line-height:20px;text-align:center}
+.bg-tile .bg-name{position:absolute;left:0;right:0;bottom:0;font-size:11px;color:#fff;
+  background:linear-gradient(transparent,rgba(107,74,82,.55));padding:10px 4px 3px;text-align:center}
+.bg-tile.reset{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  font-size:13px;color:var(--ink-light);background:linear-gradient(160deg,#ffe9f1,#ffe4ee)}
+.bg-tile.reset .r-emoji{font-size:26px}
+.bg-tip{display:block;margin-top:12px;font-size:12px;color:#d9aebb;line-height:1.7;text-align:center}
 @media (max-width:480px){
   .ribbon{font-size:18px;padding:8px 24px}
   .avatar.big{width:68px;height:68px}
@@ -199,6 +225,7 @@ body{
 </style>
 </head>
 <body>
+<div id="bgLayer"></div>
 <div id="floatLayer"></div>
 
 <div class="wrap">
@@ -348,8 +375,28 @@ body{
   </div>
 </div>
 
+<!-- ===== 背景换装 ===== -->
+<button id="btnBg" type="button" title="背景换装">🎨</button>
+<div class="modal-mask" id="bgMask">
+  <div class="modal wide">
+    <div class="bg-head">
+      <span class="bg-title">🖼️ 背景换装</span>
+      <button class="m-cancel" id="bgClose" type="button">完成</button>
+    </div>
+    <div class="bg-filters" id="bgFilters">
+      <button class="bg-filter active" data-f="all" type="button">全部</button>
+      <button class="bg-filter" data-f="合照" type="button">俩熊合照</button>
+      <button class="bg-filter" data-f="一二" type="button">一二</button>
+      <button class="bg-filter" data-f="布布" type="button">布布</button>
+    </div>
+    <div class="bg-grid" id="bgGrid"></div>
+    <span class="bg-tip">背景保存在本机，两个人可以各选各的 ♡<br>插画搜集自网络，仅供个人欣赏</span>
+  </div>
+</div>
+
 <div id="toast"></div>
 
+<script src="bg-list.js"></script>
 <script>
 /* ===== 云端配置 ===== */
 var SB_URL = "https://lxwavqfopvcnaduylszo.supabase.co";
@@ -693,6 +740,43 @@ $("menuLogout").addEventListener("click", function(){
   }
 })();
 document.addEventListener("visibilitychange", function(){ if(!document.hidden && S.couple && !busy) refreshAll(); });
+
+/* ===== 背景换装 ===== */
+var BG_KEY = "ybb_bg", bgFilter = "all";
+function currentBg(){ try{ return localStorage.getItem(BG_KEY) || ""; }catch(e){ return ""; } }
+function applyBg(file){
+  var layer = $("bgLayer");
+  layer.classList.toggle("has-img", !!file);
+  layer.style.backgroundImage = file ? 'url("bg/' + file + '")' : "none";
+}
+function renderBgGrid(filter){
+  var cur = currentBg();
+  var html = '<button class="bg-tile reset' + (cur ? "" : " sel") + '" data-f="" type="button"><span class="r-emoji">🌸</span>默认粉色</button>';
+  html += BGS.filter(function(b){ return filter === "all" || b[2] === filter; }).map(function(b){
+    return '<button class="bg-tile' + (cur === b[0] ? " sel" : "") + '" data-f="' + b[0] + '" type="button" title="' + esc(b[1]) + '">'
+      + '<img src="bg/t/' + b[0] + '" alt="' + esc(b[1]) + '">'
+      + '<span class="bg-name">' + esc(b[1]) + '</span></button>';
+  }).join("");
+  $("bgGrid").innerHTML = html;
+}
+$("btnBg").addEventListener("click", function(){ renderBgGrid(bgFilter); $("bgMask").classList.add("show"); });
+$("bgClose").addEventListener("click", function(){ $("bgMask").classList.remove("show"); });
+$("bgMask").addEventListener("click", function(e){ if(e.target === $("bgMask")) $("bgMask").classList.remove("show"); });
+$("bgFilters").addEventListener("click", function(e){
+  var b = e.target.closest(".bg-filter"); if(!b) return;
+  bgFilter = b.getAttribute("data-f");
+  Array.prototype.forEach.call($("bgFilters").children, function(x){ x.classList.toggle("active", x === b); });
+  renderBgGrid(bgFilter);
+});
+$("bgGrid").addEventListener("click", function(e){
+  var t = e.target.closest(".bg-tile"); if(!t) return;
+  var f = t.getAttribute("data-f");
+  try{ if(f) localStorage.setItem(BG_KEY, f); else localStorage.removeItem(BG_KEY); }catch(err){}
+  applyBg(f);
+  Array.prototype.forEach.call($("bgGrid").children, function(x){ x.classList.toggle("sel", x === t); });
+  showToast(f ? "背景换好啦 🖼️" : "回到默认粉色 🌸");
+});
+applyBg(currentBg());
 
 /* ===== 启动 ===== */
 boot();
