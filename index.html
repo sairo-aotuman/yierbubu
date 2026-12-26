@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>♡ 一二布布 ♡ 恋爱小手账</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=ZCOOL+KuaiLe&family=Baloo+2:wght@500;700&display=swap">
+<style>
+/* ===== 基础与主题 ===== */
+:root{
+  --pink:#ff8fb3; --pink-deep:#f06292; --pink-soft:#ffd3e0;
+  --brown:#b98a68; --brown-deep:#8d6748;
+  --ink:#6b4a52; --ink-light:#a9808c;
+  --card:#fffdfd; --line:#f7c6d5;
+  --shadow:0 6px 18px rgba(240,98,146,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font-family:"ZCOOL KuaiLe","Baloo 2","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  background:linear-gradient(160deg,#ffe9f1 0%,#fff6f8 45%,#ffe4ee 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+  overflow-x:hidden;
+  letter-spacing:.5px;
+}
+/* ===== 漂浮爱心与星光 ===== */
+#floatLayer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.floater{position:absolute;bottom:-8vh;animation:drift linear infinite;opacity:0;will-change:transform,opacity}
+@keyframes drift{
+  0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:0}
+  8%{opacity:var(--op)}
+  50%{transform:translateY(-55vh) translateX(24px) rotate(14deg)}
+  92%{opacity:var(--op)}
+  100%{transform:translateY(-112vh) translateX(-16px) rotate(-10deg);opacity:0}
+}
+.wrap{position:relative;z-index:1;max-width:660px;margin:0 auto;padding:18px 16px 40px}
+/* ===== 顶部丝带 ===== */
+.ribbon-zone{display:flex;justify-content:center;margin:10px 0 22px}
+.ribbon{position:relative;background:linear-gradient(180deg,#ff9ebc,#f9739f);color:#fff;
+  padding:10px 34px;font-size:22px;letter-spacing:3px;
+  border-radius:6px;box-shadow:0 5px 14px rgba(240,98,146,.35);text-shadow:0 1px 2px rgba(160,40,80,.3)}
+.ribbon::before,.ribbon::after{content:"";position:absolute;top:8px;width:34px;height:100%;
+  background:#e75c8d;z-index:-1}
+.ribbon::before{left:-24px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,40% 50%)}
+.ribbon::after{right:-24px;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
+/* ===== 页头：名字 + 爱心 ===== */
+.couple{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.person{display:flex;flex-direction:column;align-items:center;gap:6px}
+.avatar{position:relative;border-radius:50%;overflow:hidden;background:#fff;
+  border:3px solid #fff;box-shadow:0 4px 12px rgba(240,98,146,.25);flex:none}
+.avatar img{position:absolute;width:300%;max-width:none;height:auto}
+.avatar.yier img{left:-25%;top:-70%}
+.avatar.bubu img{left:-160%;top:-94%}
+.avatar.big{width:84px;height:84px}
+.avatar.small{width:44px;height:44px;border-width:2px}
+.person .name{font-size:20px}
+.person.p-yier .name{color:var(--pink-deep)}
+.person.p-bubu .name{color:var(--brown-deep)}
+.link-heart{font-size:34px;color:var(--pink-deep);animation:beat 1.6s ease-in-out infinite;filter:drop-shadow(0 3px 6px rgba(240,98,146,.35))}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.22)}24%{transform:scale(1)}36%{transform:scale(1.14)}48%{transform:scale(1)}}
+/* ===== 日期 / 天气 / 同步小部件 ===== */
+.widgets{display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.widget{background:#fff;border:2px dashed var(--line);border-radius:999px;
+  padding:7px 16px;font-size:14px;color:var(--ink-light);box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:6px}
+.widget b{color:var(--ink);font-weight:normal}
+/* ===== 拍立得合照 ===== */
+.polaroid{width:min(300px,80%);margin:26px auto 8px;background:#fff;padding:12px 12px 14px;
+  border-radius:6px;box-shadow:0 10px 24px rgba(240,98,146,.2);transform:rotate(-2deg);position:relative}
+.polaroid img{width:100%;display:block;border-radius:4px}
+.polaroid .caption{text-align:center;font-size:15px;color:var(--ink-light);padding-top:10px}
+.tape{position:absolute;top:-12px;left:50%;transform:translateX(-50%) rotate(3deg);
+  width:92px;height:26px;background:rgba(255,182,206,.75);border-left:2px dashed rgba(255,255,255,.8);
+  border-right:2px dashed rgba(255,255,255,.8);box-shadow:0 2px 5px rgba(240,98,146,.15)}
+/* ===== 快速记录输入 ===== */
+.recorder{margin:26px 0 8px}
+.who-row{display:flex;justify-content:center;gap:10px;margin-bottom:12px}
+.who-chip{display:flex;align-items:center;gap:7px;padding:5px 14px 5px 6px;border-radius:999px;
+  border:2px solid var(--line);background:#fff;cursor:pointer;font-size:15px;color:var(--ink-light);
+  transition:all .2s;font-family:inherit}
+.who-chip .avatar{width:32px;height:32px;border-width:2px;box-shadow:none}
+.who-chip.active{border-color:var(--pink-deep);color:var(--pink-deep);background:#fff0f5;
+  box-shadow:0 4px 10px rgba(240,98,146,.2);transform:translateY(-1px)}
+.who-chip.active.is-bubu{border-color:var(--brown);color:var(--brown-deep);background:#faf3ec}
+.input-capsule{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;
+  padding:8px 8px 8px 18px;box-shadow:var(--shadow);border:2px solid #ffd9e5;transition:border-color .2s}
+.input-capsule:focus-within{border-color:var(--pink)}
+.input-capsule .pencil{font-size:18px;flex:none}
+.input-capsule input{flex:1;min-width:0;border:none;outline:none;font-size:16px;background:transparent;
+  font-family:inherit;color:var(--ink);letter-spacing:.5px}
+.input-capsule input::placeholder{color:#d9aebb}
+.btn-record{flex:none;border:none;cursor:pointer;font-family:inherit;font-size:16px;color:#fff;
+  background:linear-gradient(135deg,#ff9ebc,#f06292);padding:10px 24px;border-radius:999px;
+  box-shadow:0 4px 10px rgba(240,98,146,.35);transition:transform .15s;letter-spacing:2px}
+.btn-record:hover{transform:scale(1.05)}
+.btn-record:active{transform:scale(.95)}
+.btn-record[disabled]{opacity:.6;cursor:wait;transform:none}
+.hint{text-align:center;font-size:12.5px;color:#d9aebb;margin-top:8px}
+/* ===== 时间轴 ===== */
+.timeline{position:relative;margin-top:26px;padding-left:26px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;
+  border-left:3px dashed var(--line)}
+.tl-item{position:relative;margin-bottom:18px}
+.tl-item::before{content:"♡";position:absolute;left:-26px;top:16px;width:20px;height:20px;
+  color:var(--pink-deep);font-size:15px;line-height:20px;text-align:center;background:transparent}
+.card{position:relative;background:var(--card);border:2px solid #ffdce8;
+  border-radius:22px 18px 24px 16px;padding:14px 16px 30px;box-shadow:var(--shadow);
+  transition:transform .2s}
+.tl-item:nth-child(odd) .card{transform:rotate(-.4deg)}
+.tl-item:nth-child(even) .card{transform:rotate(.4deg);border-radius:18px 24px 16px 22px}
+.card:hover{transform:rotate(0) translateY(-2px)}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.tag{font-size:13px;padding:3px 12px;border-radius:999px;color:#fff}
+.tag.t-yier{background:linear-gradient(135deg,#ff9ebc,#f06292)}
+.tag.t-bubu{background:linear-gradient(135deg,#c9a07e,#a97c58)}
+.time{font-size:12.5px;color:#cba3af;margin-left:auto;font-family:"Baloo 2","ZCOOL KuaiLe",sans-serif}
+.btn-del{border:none;background:none;color:#e8c3cf;cursor:pointer;font-size:15px;padding:2px 4px;
+  font-family:inherit;transition:color .2s}
+.btn-del:hover{color:var(--pink-deep)}
+.card-body{font-size:16px;line-height:1.75;word-break:break-word;white-space:pre-wrap;padding-right:34px}
+.sticker{position:absolute;right:10px;bottom:8px;width:34px;height:34px;background:#fff;
+  border:2px dashed var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:17px;transform:rotate(12deg);box-shadow:0 2px 6px rgba(240,98,146,.15)}
+.tl-item:nth-child(even) .sticker{transform:rotate(-10deg)}
+.empty{text-align:center;color:#d9aebb;padding:34px 0 20px;font-size:16px;line-height:2}
+.empty .big-emoji{font-size:40px;display:block}
+/* ===== 底部统计 ===== */
+.footer{margin-top:30px;background:#fff;border:2px dashed var(--line);border-radius:26px;
+  padding:18px 20px;box-shadow:var(--shadow);text-align:center}
+.stats{display:flex;justify-content:center;gap:26px;flex-wrap:wrap;margin-bottom:12px}
+.stat .num{font-size:26px;color:var(--pink-deep);font-family:"Baloo 2","ZCOOL KuaiLe",sans-serif}
+.stat .label{font-size:13px;color:var(--ink-light);margin-top:2px}
+.sweet-bar{width:min(260px,90%);height:12px;background:#ffe6ee;border-radius:999px;margin:10px auto 4px;overflow:hidden}
+.sweet-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#ffb3cb,#f06292);
+  transition:width .6s ease;box-shadow:0 0 8px rgba(240,98,146,.4)}
+.btn-clear{margin-top:12px;border:2px solid #f3c1d1;background:#fff;color:#d98aa5;font-family:inherit;
+  font-size:14px;padding:7px 22px;border-radius:999px;cursor:pointer;transition:all .2s;letter-spacing:1px}
+.btn-clear:hover{background:#fff0f5;border-color:var(--pink)}
+.foot-note{margin-top:22px;text-align:center;font-size:12.5px;color:#dbb3c0}
+/* ===== 弹窗 & 提示 ===== */
+.modal-mask{position:fixed;inset:0;background:rgba(107,74,82,.35);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal-mask.show{display:flex}
+.modal{background:#fff;border-radius:26px;border:3px dashed var(--line);padding:28px 26px;
+  max-width:320px;width:100%;text-align:center;box-shadow:0 16px 40px rgba(107,74,82,.25);
+  animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.modal .m-emoji{font-size:38px}
+.modal p{margin:12px 0 20px;font-size:16px;line-height:1.8}
+.modal .m-btns{display:flex;gap:12px;justify-content:center}
+.modal button{font-family:inherit;font-size:15px;padding:9px 22px;border-radius:999px;cursor:pointer;letter-spacing:1px}
+.m-cancel{border:2px solid var(--line);background:#fff;color:var(--ink-light)}
+.m-ok{border:none;background:linear-gradient(135deg,#ff9ebc,#f06292);color:#fff;box-shadow:0 4px 10px rgba(240,98,146,.3)}
+#toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);
+  background:#fff;color:var(--pink-deep);border:2px dashed var(--pink);border-radius:999px;
+  padding:9px 22px;font-size:15px;box-shadow:var(--shadow);opacity:0;pointer-events:none;
+  transition:all .3s;z-index:60;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ===== 响应式 ===== */
+@media (max-width:480px){
+  .ribbon{font-size:18px;padding:8px 24px}
+  .avatar.big{width:68px;height:68px}
+  .link-heart{font-size:28px}
+  .person .name{font-size:17px}
+  .btn-record{padding:10px 18px}
+  .stats{gap:18px}
+}
+</style>
+</head>
+<body>
+<div id="floatLayer"></div>
+
+<div class="wrap">
+  <!-- ===== 顶部丝带 ===== -->
+  <div class="ribbon-zone"><div class="ribbon">♡ 一二布布 ♡</div></div>
+
+  <!-- ===== 页头 ===== -->
+  <header>
+    <div class="couple">
+      <div class="person p-yier">
+        <div class="avatar big yier"><img src="bears.jpg" alt="一二"></div>
+        <span class="name">一二</span>
+      </div>
+      <div class="link-heart">💗</div>
+      <div class="person p-bubu">
+        <div class="avatar big bubu"><img src="bears.jpg" alt="布布"></div>
+        <span class="name">布布</span>
+      </div>
+    </div>
+    <div class="widgets">
+      <div class="widget">📅 <b id="dateText">…</b></div>
+      <div class="widget" id="weatherWidget">🌤 <b>看看天气…</b></div>
+      <div class="widget" id="syncWidget">☁️ <b>连接云端…</b></div>
+    </div>
+  </header>
+
+  <!-- ===== 拍立得合照 ===== -->
+  <div class="polaroid">
+    <div class="tape"></div>
+    <img src="bears.jpg" alt="一二和布布一起吃饭">
+    <div class="caption">今天也要一起好好吃饭呀 ♡</div>
+  </div>
+
+  <!-- ===== 快速记录 ===== -->
+  <section class="recorder">
+    <div class="who-row">
+      <button class="who-chip active" id="chipYier" type="button">
+        <span class="avatar yier"><img src="bears.jpg" alt=""></span>我是一二
+      </button>
+      <button class="who-chip is-bubu" id="chipBubu" type="button">
+        <span class="avatar bubu"><img src="bears.jpg" alt=""></span>我是布布
+      </button>
+    </div>
+    <div class="input-capsule">
+      <span class="pencil">✏️</span>
+      <input id="recordInput" type="text" maxlength="200" placeholder="今天有什么甜甜的小事呀…" autocomplete="off">
+      <button class="btn-record" id="btnRecord" type="button">记录</button>
+    </div>
+    <div class="hint">选好是谁在写，按下回车也能记一笔 · 两个人打开看到的是同一本手账 ♡</div>
+  </section>
+
+  <!-- ===== 时间轴 ===== -->
+  <section class="timeline" id="timeline"></section>
+
+  <!-- ===== 底部统计 ===== -->
+  <footer class="footer">
+    <div class="stats">
+      <div class="stat"><div class="num" id="statCount">0</div><div class="label">回忆总数</div></div>
+      <div class="stat"><div class="num" id="statSweet">0%</div><div class="label">甜蜜指数</div></div>
+    </div>
+    <div class="sweet-bar"><div class="sweet-fill" id="sweetFill" style="width:0%"></div></div>
+    <button class="btn-clear" id="btnClear" type="button">🧹 清空手账</button>
+  </footer>
+  <div class="foot-note">— 一二 ♡ 布布 · 云端共享 · 把每个小日子都过成糖 —</div>
+</div>
+
+<!-- ===== 清空确认弹窗 ===== -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal">
+    <div class="m-emoji">🥺</div>
+    <p>真的要清空所有回忆吗？<br>两个人的都会被删掉，找不回来啦…</p>
+    <div class="m-btns">
+      <button class="m-cancel" id="mCancel" type="button">再想想</button>
+      <button class="m-ok" id="mOk" type="button">狠心清空</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ===== 云端配置（Supabase） ===== */
+var SB_URL = "https://lxwavqfopvcnaduylszo.supabase.co";
+var SB_KEY = "sb_publishable_mMKl5JY92umr57fy-AMWUw_JI1hOO2_";
+var REST = SB_URL + "/rest/v1/records";
+var IMG = "bears.jpg";
+
+/* ===== 状态 ===== */
+var WHO_KEY = "yierbubu_who_v1";
+var currentWho = localStorage.getItem(WHO_KEY) || "yier";
+var STICKERS = ["🍓","🌸","💌","🧸","🍰","⭐","🍮","🎀","🍡","☁️"];
+var records = [];
+var loaded = false;
+var busy = false;
+
+/* ===== 云端请求 ===== */
+function sbFetch(path, opts){
+  opts = opts || {};
+  var headers = {
+    "apikey": SB_KEY,
+    "Authorization": "Bearer " + SB_KEY,
+    "Content-Type": "application/json"
+  };
+  if(opts.prefer) headers["Prefer"] = opts.prefer;
+  return fetch(REST + path, {
+    method: opts.method || "GET",
+    headers: headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+    signal: AbortSignal.timeout(12000)
+  }).then(function(r){
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    if(r.status === 204) return null;
+    return r.text().then(function(t){ return t ? JSON.parse(t) : null; });
+  });
+}
+function setSync(state){
+  var el = document.getElementById("syncWidget");
+  if(state === "ok"){
+    var d = new Date();
+    el.innerHTML = '☁️ <b>已同步 ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '</b>';
+  }else if(state === "loading"){
+    el.innerHTML = '☁️ <b>同步中…</b>';
+  }else{
+    el.innerHTML = '☁️ <b>离线啦，点我重试</b>';
+    el.style.cursor = "pointer";
+    el.onclick = function(){ refresh(); };
+  }
+}
+function refresh(){
+  setSync("loading");
+  return sbFetch("?select=id,who,content,sticker,created_at&order=created_at.desc&limit=500")
+    .then(function(rows){
+      records = (rows || []).map(function(r){
+        return { id:r.id, who:r.who, text:r.content, sticker:r.sticker, ts:Date.parse(r.created_at) };
+      });
+      loaded = true;
+      setSync("ok");
+      render();
+    })
+    .catch(function(){
+      setSync("error");
+      if(!loaded){
+        document.getElementById("timeline").innerHTML =
+          '<div class="empty"><span class="big-emoji">📡💤</span>云端连不上…<br>检查一下网络，点上面的「离线啦」重试</div>';
+      }
+    });
+}
+
+/* ===== 工具 ===== */
+function pad(n){ return n<10 ? "0"+n : ""+n; }
+function fmtTime(ts){
+  var d = new Date(ts), now = new Date();
+  var day = function(x){ return x.getFullYear()+"-"+x.getMonth()+"-"+x.getDate(); };
+  var hm = pad(d.getHours())+":"+pad(d.getMinutes());
+  if(day(d)===day(now)) return "今天 "+hm;
+  var y = new Date(now.getTime()-86400000);
+  if(day(d)===day(y)) return "昨天 "+hm;
+  return (d.getMonth()+1)+"月"+d.getDate()+"日 "+hm;
+}
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+/* ===== 渲染 ===== */
+function render(){
+  var tl = document.getElementById("timeline");
+  if(!loaded) return;
+  var sorted = records.slice().sort(function(a,b){ return b.ts-a.ts; });
+  if(!sorted.length){
+    tl.innerHTML = '<div class="empty"><span class="big-emoji">🧸💭</span>手账还空空的<br>写下第一条甜甜的小回忆吧～</div>';
+  }else{
+    tl.innerHTML = sorted.map(function(r){
+      var isY = r.who==="yier";
+      var name = isY ? "一二" : "布布";
+      return '<div class="tl-item"><div class="card">'
+        + '<div class="card-head">'
+        + '<span class="avatar small '+(isY?"yier":"bubu")+'"><img src="'+IMG+'" alt="'+name+'"></span>'
+        + '<span class="tag '+(isY?"t-yier":"t-bubu")+'">'+name+'</span>'
+        + '<span class="time">'+fmtTime(r.ts)+'</span>'
+        + '<button class="btn-del" data-id="'+r.id+'" title="删除这条" type="button">✕</button>'
+        + '</div>'
+        + '<div class="card-body">'+esc(r.text)+'</div>'
+        + '<span class="sticker">'+esc(r.sticker||"💗")+'</span>'
+        + '</div></div>';
+    }).join("");
+  }
+  var n = records.length;
+  var sweet = n===0 ? 0 : Math.min(100, 40 + n*7);
+  document.getElementById("statCount").textContent = n;
+  document.getElementById("statSweet").textContent = sweet+"%";
+  document.getElementById("sweetFill").style.width = sweet+"%";
+}
+
+/* ===== 记录人切换 ===== */
+function refreshChips(){
+  document.getElementById("chipYier").classList.toggle("active", currentWho==="yier");
+  document.getElementById("chipBubu").classList.toggle("active", currentWho==="bubu");
+}
+document.getElementById("chipYier").addEventListener("click", function(){
+  currentWho="yier"; localStorage.setItem(WHO_KEY,"yier"); refreshChips();
+});
+document.getElementById("chipBubu").addEventListener("click", function(){
+  currentWho="bubu"; localStorage.setItem(WHO_KEY,"bubu"); refreshChips();
+});
+
+/* ===== 添加 / 删除 / 清空（全部走云端） ===== */
+function addRecord(){
+  if(busy) return;
+  var input = document.getElementById("recordInput");
+  var text = input.value.trim();
+  if(!text){ showToast("先写点什么嘛～ 🥺"); input.focus(); return; }
+  busy = true;
+  var btn = document.getElementById("btnRecord");
+  btn.disabled = true; btn.textContent = "存入中";
+  sbFetch("", {
+    method: "POST",
+    prefer: "return=representation",
+    body: { who: currentWho, content: text, sticker: STICKERS[Math.floor(Math.random()*STICKERS.length)] }
+  }).then(function(rows){
+    input.value = "";
+    showToast("已收进手账 ♡");
+    return refresh();
+  }).catch(function(){
+    showToast("没存上，检查网络再试 🥺");
+  }).finally(function(){
+    busy = false; btn.disabled = false; btn.textContent = "记录";
+  });
+}
+document.getElementById("btnRecord").addEventListener("click", addRecord);
+document.getElementById("recordInput").addEventListener("keydown", function(e){
+  if(e.key==="Enter") addRecord();
+});
+document.getElementById("timeline").addEventListener("click", function(e){
+  var btn = e.target.closest(".btn-del");
+  if(!btn || busy) return;
+  var id = Number(btn.getAttribute("data-id"));
+  busy = true;
+  sbFetch("?id=eq." + id, { method: "DELETE" })
+    .then(function(){ showToast("这条回忆已轻轻擦掉 🫧"); return refresh(); })
+    .catch(function(){ showToast("删除失败，检查网络再试 🥺"); })
+    .finally(function(){ busy = false; });
+});
+var mask = document.getElementById("modalMask");
+document.getElementById("btnClear").addEventListener("click", function(){
+  if(!records.length){ showToast("手账本来就是空的呀～"); return; }
+  mask.classList.add("show");
+});
+document.getElementById("mCancel").addEventListener("click", function(){ mask.classList.remove("show"); });
+mask.addEventListener("click", function(e){ if(e.target===mask) mask.classList.remove("show"); });
+document.getElementById("mOk").addEventListener("click", function(){
+  if(busy) return;
+  busy = true;
+  sbFetch("?id=gt.0", { method: "DELETE" })
+    .then(function(){
+      mask.classList.remove("show");
+      showToast("手账翻新啦，重新开始记 ♡");
+      return refresh();
+    })
+    .catch(function(){ showToast("清空失败，检查网络再试 🥺"); })
+    .finally(function(){ busy = false; });
+});
+
+/* ===== Toast ===== */
+var toastTimer = null;
+function showToast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+}
+
+/* ===== 日期小部件 ===== */
+(function(){
+  var d = new Date();
+  var weeks = ["日","一","二","三","四","五","六"];
+  document.getElementById("dateText").textContent =
+    d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日 · 周"+weeks[d.getDay()];
+})();
+
+/* ===== 天气小部件（Open-Meteo，上海；失败则显示温柔默认值） ===== */
+(function(){
+  var el = document.getElementById("weatherWidget");
+  function fallback(){ el.innerHTML = '🌤 <b>晴 · 宜恋爱</b>'; }
+  var codeMap = [
+    [0,"☀️","晴"],[1,"🌤","晴间多云"],[2,"⛅","多云"],[3,"☁️","阴"],
+    [45,"🌫","雾"],[48,"🌫","雾"],[51,"🌦","毛毛雨"],[53,"🌦","毛毛雨"],[55,"🌦","毛毛雨"],
+    [61,"🌧","小雨"],[63,"🌧","中雨"],[65,"🌧","大雨"],[71,"🌨","小雪"],[73,"🌨","中雪"],
+    [75,"🌨","大雪"],[80,"🌦","阵雨"],[81,"🌦","阵雨"],[82,"🌦","阵雨"],[95,"⛈","雷雨"]
+  ];
+  try{
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=31.23&longitude=121.47&current_weather=true",
+      {signal: AbortSignal.timeout(6000)})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        var cw = j && j.current_weather;
+        if(!cw){ fallback(); return; }
+        var m = null;
+        for(var i=0;i<codeMap.length;i++){ if(codeMap[i][0]===cw.weathercode){ m=codeMap[i]; break; } }
+        if(!m) m = [0,"🌤","晴"];
+        el.innerHTML = m[1]+' <b>'+m[2]+' · '+Math.round(cw.temperature)+'°C</b>';
+      })
+      .catch(fallback);
+  }catch(e){ fallback(); }
+})();
+
+/* ===== 漂浮爱心与星光 ===== */
+(function(){
+  var layer = document.getElementById("floatLayer");
+  var chars = ["♡","♥","✦","✧","💗","🌸","💕"];
+  var colors = ["#ff9ebc","#f8bbd0","#ffd54f","#f48fb1","#ffc1d6"];
+  for(var i=0;i<18;i++){
+    var s = document.createElement("span");
+    s.className = "floater";
+    s.textContent = chars[i % chars.length];
+    var size = 12 + Math.random()*18;
+    s.style.left = (Math.random()*96)+"vw";
+    s.style.fontSize = size+"px";
+    s.style.color = colors[i % colors.length];
+    s.style.setProperty("--op", (0.25+Math.random()*0.4).toFixed(2));
+    s.style.animationDuration = (14+Math.random()*16)+"s";
+    s.style.animationDelay = (-Math.random()*20)+"s";
+    layer.appendChild(s);
+  }
+})();
+
+/* ===== 启动 + 自动同步 ===== */
+refreshChips();
+refresh();
+setInterval(function(){ if(!busy && !document.hidden) refresh(); }, 8000);
+document.addEventListener("visibilitychange", function(){ if(!document.hidden && !busy) refresh(); });
+window.addEventListener("focus", function(){ if(!busy) refresh(); });
+</script>
+</body>
+</html>
