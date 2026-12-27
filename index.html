@@ -120,9 +120,12 @@ body{
 /* ===== 记录输入 ===== */
 .recorder{margin:26px 0 8px}
 .me-row{display:flex;justify-content:center;align-items:center;gap:10px;margin:22px 0 12px}
-.me-chip{display:flex;align-items:center;gap:7px;padding:5px 16px 5px 6px;border-radius:999px;
-  border:2px solid var(--pink-deep);background:#fff0f5;font-size:15px;color:var(--pink-deep);box-shadow:0 4px 10px rgba(240,98,146,.15)}
-.me-chip.is-b{border-color:var(--brown);color:var(--brown-deep);background:#faf3ec}
+.me-chip{display:flex;align-items:center;gap:7px;padding:5px 15px 5px 6px;border-radius:999px;cursor:pointer;font-family:inherit;
+  font-size:15px;border:2px dashed var(--line);background:#fff;color:var(--ink-light);opacity:.72;transition:all .2s}
+.me-chip:hover{opacity:1;transform:translateY(-1px)}
+.me-chip:active{transform:scale(.96)}
+.me-chip.active{opacity:1;border:2px solid var(--pink-deep);color:var(--pink-deep);background:#fff0f5;box-shadow:0 4px 10px rgba(240,98,146,.15)}
+.me-chip.is-b.active{border-color:var(--brown);color:var(--brown-deep);background:#faf3ec}
 .me-chip .avatar{width:32px;height:32px;border-width:2px;box-shadow:none}
 .btn-menu{border:2px solid var(--line);background:#fff;border-radius:999px;width:40px;height:40px;
   font-size:18px;cursor:pointer;box-shadow:var(--shadow);transition:transform .15s}
@@ -309,7 +312,8 @@ button.bg-tile:hover{transform:translateY(-2px)}
     </div>
 
     <div class="me-row">
-      <span class="me-chip" id="meChip"><span class="avatar yier" id="meAvatar"><img src="bears.jpg" alt=""></span><span id="meName">我是一二</span></span>
+      <button class="me-chip active" id="chipA" type="button" title="点一下切换成这个身份"><span class="avatar yier"><img src="bears.jpg" alt=""></span><span id="chipAName">我是一二</span></button>
+      <button class="me-chip is-b" id="chipB" type="button" title="点一下切换成这个身份"><span class="avatar bubu"><img src="bears.jpg" alt=""></span><span id="chipBName">我是布布</span></button>
       <button class="btn-menu" id="btnMenu" type="button" title="菜单">🎀</button>
     </div>
 
@@ -319,7 +323,7 @@ button.bg-tile:hover{transform:translateY(-2px)}
         <input id="recordInput" type="text" maxlength="200" placeholder="今天有什么甜甜的小事呀…" autocomplete="off">
         <button class="btn-pink" id="btnRecord" type="button">记录</button>
       </div>
-      <div class="hint">按下回车也能记一笔 · 两个人看到的是同一本手账 ♡</div>
+      <div class="hint">按下回车也能记一笔 · 点上方小熊可切换「我是一二 / 我是布布」♡</div>
     </section>
 
     <section class="timeline" id="timeline"></section>
@@ -551,15 +555,29 @@ function myRole(){ return (S.profile && S.profile.role) || "a"; }
 function renderJournalHead(){
   var nm = names(), role = myRole();
   $("nameA").textContent = nm.a; $("nameB").textContent = nm.b;
-  $("meName").textContent = "我是" + (role==="a" ? nm.a : nm.b);
-  $("meChip").classList.toggle("is-b", role==="b");
-  $("meAvatar").className = "avatar " + (role==="a" ? "yier" : "bubu");
+  $("chipAName").textContent = "我是" + nm.a;
+  $("chipBName").textContent = "我是" + nm.b;
+  $("chipA").classList.toggle("active", role==="a");
+  $("chipB").classList.toggle("active", role==="b");
   var waiting = S.members < 2;
   $("inviteBanner").classList.toggle("hidden", !waiting);
   $("recorderBox").classList.toggle("hidden", waiting);
   if(waiting){ $("inviteCode").textContent = S.couple.invite_code; }
   $("menuClaim").classList.toggle("hidden", !(S.isFirst && S.legacy > 0));
 }
+function switchRole(target){
+  if(busy || !S.couple) return;
+  if(myRole() === target){ showToast("你现在就是" + (target==="a" ? names().a : names().b) + "呀 ♡"); return; }
+  busy = true;
+  sb.rpc("swap_roles").then(function(r){
+    if(r.error) throw r.error;
+    S.profile.role = r.data || target;
+    renderJournalHead(); render();
+    showToast("身份切换好啦，现在你是 " + (myRole()==="a" ? names().a : names().b) + " ♡");
+  }).catch(function(e){ showToast(errText(e)); }).finally(function(){ busy=false; });
+}
+$("chipA").addEventListener("click", function(){ switchRole("a"); });
+$("chipB").addEventListener("click", function(){ switchRole("b"); });
 function inviteLink(){ return location.origin + location.pathname + "?code=" + S.couple.invite_code; }
 function copyText(txt, okMsg){
   if(navigator.clipboard && navigator.clipboard.writeText){
